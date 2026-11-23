@@ -35,13 +35,13 @@ export class NvimTaskService implements TaskService {
       return err;
     }
 
-    const [holidays, err2] = (await this.loadHolidays()).unwrap();
+    const [, err2] = (await this.loadHolidays()).unwrap();
     if (err2) {
       return err2;
     }
 
     this.appHelper.writeToBuffer(
-      tasks.filter((x) => x.shouldTry(date, holidays)).map((x) => x.toString()),
+      tasks.filter((x) => x.shouldTry(date)).map((x) => x.toString()),
     );
   }
 
@@ -81,13 +81,12 @@ export class NvimTaskService implements TaskService {
 
   calcDatesInFuture(
     task: RepetitionTask,
-    holidays: DateTime[],
     daysAhead: number,
   ): DateTime[] {
     const today = DateTime.today();
     return today
       .toDate(today.plusDays(daysAhead))
-      .filter((x) => task.shouldTry(x, holidays));
+      .filter((x) => task.shouldTry(x));
   }
 
   async moveToProgress(): Promise<void> {

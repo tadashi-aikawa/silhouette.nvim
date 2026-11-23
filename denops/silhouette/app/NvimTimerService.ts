@@ -4,7 +4,7 @@ import { Timer } from "../domain/vo/Timer.ts";
 import { type CheckBoxMarks, TimerStatus } from "../domain/vo/TimerStatus.ts";
 import type { TimerRepository } from "../repository/TimerRepository.ts";
 import type { TimerService } from "./TimerService.ts";
-import { ExhaustiveError } from "silhouette-core-errors";
+import { ExhaustiveError } from "../utils/errors.ts";
 
 export class NvimTimerService implements TimerService {
   constructor(

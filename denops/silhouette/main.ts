@@ -88,21 +88,17 @@ export const main: Entrypoint = (denops) => {
         return [];
       }
 
-      const [holidays, err] = (await taskService.loadHolidays()).unwrap();
+      const [, err] = (await taskService.loadHolidays()).unwrap();
       if (err) {
         await appHelper.notify(err.message, "ERROR");
         return [];
       }
 
-      const dates = taskService.calcDatesInFuture(task, holidays, daysAhead);
+      const dates = taskService.calcDatesInFuture(task, daysAhead);
 
-      return dates.map((x) => {
-        let s = ` ${x.displayDateFull}`;
-        if (holidays.some((d) => d.equals(x))) {
-          s = `${s} ㊡`;
-        }
-        return s;
-      });
+      return dates.map((x) =>
+        ` ${x.displayDateFull}${x.isHoliday ? " ㊡" : ""}`
+      );
     },
 
     /**

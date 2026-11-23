@@ -68,18 +68,21 @@ export class NvimTaskRepository implements TaskRepository {
   }
 
   loadHolidays(): AsyncResult<DateTime[], BaseError> {
-    // TODO: 日付フォーマットミスは警告したい
-    return fromPromise(
-      this.holidaysFilePath
-        ? this.appHelper.loadFile(this.holidaysFilePath).then(
-          (holidaysStr) =>
-            holidaysStr
-              .split("\n")
-              .filter((line) => !line.startsWith("//") && line.trim() !== "")
-              .map(DateTime.of)
-              .filter((x) => !Number.isNaN(x.date.getTime())), // TODO: owleliaに実装する
-        )
-        : Promise.resolve([]),
-    );
+    const content = this.holidaysFilePath
+      ? this.appHelper.loadFile(this.holidaysFilePath)
+      : Promise.resolve("");
+
+    return fromPromise(content.then((holidaysStr) => {
+      // TODO: 日付フォーマットミスは警告したい
+      const holidays = holidaysStr
+        .split("\n")
+        .filter((line) => !line.startsWith("//") && line.trim() !== "")
+        .map(DateTime.of)
+        .filter((x) => !Number.isNaN(x.date.getTime())); // TODO: owleliaに実装する
+
+      // WARNING: 休日判定はDateTimeの設定を参照する。0件のときも設定して前の休日を消す。
+      DateTime.setHolidays(...holidays.map((holiday) => holiday.displayDate));
+      return holidays;
+    }));
   }
 }

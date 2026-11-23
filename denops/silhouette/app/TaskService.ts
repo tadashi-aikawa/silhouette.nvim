@@ -9,7 +9,6 @@ export interface TaskService {
   loadLineAsRepetitionTask(): AsyncResult<Nullable<RepetitionTask>, Error[]>;
   calcDatesInFuture(
     task: RepetitionTask,
-    holidays: DateTime[],
     daysAhead: number,
   ): DateTime[];
   loadHolidays(): AsyncResult<DateTime[], BaseError>;
